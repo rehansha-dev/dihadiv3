@@ -1,0 +1,16 @@
+services:
+  dihadi:
+    build: .
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    environment:
+      PORT: ${PORT:-3000}
+      DB_PATH: ${DB_PATH:-/data/dihadi.db}
+      ADMIN_DELETE_TOKEN: ${ADMIN_DELETE_TOKEN:-}
+      DEMO_LOGIN_ENABLED: ${DEMO_LOGIN_ENABLED:-false}
+    volumes:
+      - dihadi_data:/data
+    restart: unless-stopped
+
+volumes:
+  dihadi_data:

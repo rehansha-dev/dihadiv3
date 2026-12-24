@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dihadi — Daily Work Record</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Progressive-enhancement SVG lens filter for Chromium Speak orb -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="orb-refraction" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Static deep-blue to saffron liquid backdrop -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob blob-saffron"></div>
+    <div class="blob blob-sky"></div>
+    <div class="blob blob-royal"></div>
+  </div>
+
+  <!-- Global frosted header -->
+  <header class="app-header glass-light">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+          </svg>
+        </span>
+        <span class="brand-name">Dihadi</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="auth-pill-btn" class="pill-btn glass-light" aria-haspopup="dialog" aria-controls="auth-modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span id="auth-pill-label">Sign in</span>
+        </button>
+        <button type="button" id="lang-picker-btn" class="pill-btn glass-light" aria-haspopup="dialog" aria-controls="language-sheet">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span id="current-lang-label">English</span>
+        </button>
+        <button type="button" id="voice-mode-btn" class="pill-btn glass-light" aria-pressed="true" title="Use voices installed on this device">
+          <span aria-hidden="true">🔊</span><span id="voice-mode-label">Device voice</span>
+        </button>
+        <div id="header-identity-card" class="header-id-card hidden" role="region" aria-label="Your identity code">
+          <div class="header-id-meta">
+            <span id="header-id-code" class="header-id-code" dir="ltr"></span>
+            <span id="header-id-role" class="header-id-role"></span>
+          </div>
+          <button type="button" id="header-id-copy-btn" class="btn header-id-copy-btn" aria-label="Copy identity code">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="header-id-copy-label">Copy Code</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Persistent DEMO MODE Banner (visible whenever exploring as Guest) -->
+  <div id="demo-mode-banner" class="demo-mode-banner hidden" role="region" aria-label="Demo mode notice">
+    <div class="demo-banner-inner">
+      <div class="demo-banner-left">
+        <span class="demo-badge">DEMO MODE</span>
+        <span class="demo-banner-text" id="demo-banner-text">Read-only sample data. Sign in to save work or confirm pay.</span>
+      </div>
+      <div class="demo-banner-actions">
+        <button type="button" id="demo-banner-login-btn" class="btn btn-primary btn-compact">
+          <span id="demo-banner-login-label">Sign in</span>
+        </button>
+        <button type="button" id="demo-banner-exit-btn" class="btn btn-glass-strong btn-compact">
+          <span>Exit demo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Open Welcome Gate (shown before revealing any dashboard data) -->
+  <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-card glass-strong">
+      <div class="welcome-brand-row">
+        <span class="welcome-logo" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+          </svg>
+        </span>
+        <div>
+          <h1 id="welcome-title" class="welcome-title">Dihadi</h1>
+          <p class="welcome-tagline">Daily Work Record</p>
+        </div>
+      </div>
+
+      <p id="welcome-intro" class="welcome-intro">
+        Speak your day’s work. Keep a record both worker and employer can trust.
+      </p>
+
+      <button type="button" id="welcome-lang-btn" class="btn btn-glass-strong btn-full welcome-lang-btn" aria-haspopup="dialog" aria-controls="language-sheet">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        <span id="welcome-lang-prefix">Language:</span>
+        <strong id="welcome-lang-label">English</strong>
+      </button>
+
+      <div class="welcome-actions">
+        <button type="button" id="welcome-login-btn" class="btn btn-primary btn-full">
+          <span id="welcome-login-label">Login</span>
+        </button>
+        <button type="button" id="welcome-register-btn" class="btn btn-glass-strong btn-full">
+          <span id="welcome-register-label">Create Account</span>
+        </button>
+        <button type="button" id="welcome-guest-btn" class="welcome-guest-btn">
+          <span class="welcome-guest-title" id="welcome-guest-label">Continue as Guest</span>
+          <span class="welcome-guest-sub" id="welcome-guest-sub">View 3 sample demo records (read-only)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="app-main hidden" id="app-main">
+    <!-- Worker Tab View -->
+    <section id="worker-view" class="tab-panel" role="tabpanel" aria-labelledby="tab-worker">
+      <div class="greeting-row">
+        <h1 class="greeting">
+          Hello, <button type="button" id="edit-name-btn" class="greeting-name-btn" title="Change your name"><span id="greeting-name" dir="auto">Ramesh</span></button>
+        </h1>
+      </div>
+
+      <!-- Waiting to be paid card -->
+      <button type="button" id="unpaid-card" class="unpaid-card glass-dark" aria-label="Waiting to be paid. Tap to hear total aloud.">
+        <div class="unpaid-top">
+          <span class="unpaid-label">Waiting to be paid</span>
+          <span class="speaker-hint">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Listen</span>
+          </span>
+        </div>
+        <div class="unpaid-amount" id="unpaid-total">₹0</div>
+        <div class="unpaid-sub">Confirmed entries not yet marked paid</div>
+      </button>
+
+      <!-- Stats row -->
+      <div class="stats-row" aria-label="Work summary">
+        <div class="stat-tile glass-light">
+          <div class="stat-value" id="stat-days">0</div>
+          <div class="stat-label">Days logged</div>
+        </div>
+        <div class="stat-tile glass-light">
+          <div class="stat-value" id="stat-confirmed">0</div>
+          <div class="stat-label">Confirmed</div>
+        </div>
+        <button type="button" id="score-tile" class="stat-tile stat-tile-score glass-dark" aria-label="Dihadi score. Tap to hear your score aloud.">
+          <div class="score-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
+            <span class="stat-label">Dihadi score</span>
+          </div>
+          <div class="stat-score-row">
+            <span class="stat-value score-value" id="stat-score">0</span>
+            <span class="score-max">/ 100</span>
+          </div>
+          <div class="score-bar" aria-hidden="true">
+            <div class="score-bar-fill" id="score-bar-fill"></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Consent disabled notice -->
+      <div id="consent-off-banner" class="consent-banner glass-strong hidden" role="status">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div class="consent-banner-text">
+          <strong>Saving is turned off.</strong> You can try speaking or typing, or turn saving on to keep your records.
+        </div>
+        <button type="button" id="consent-fix-banner-btn" class="btn btn-primary btn-compact fix-it-btn">
+          <span>Fix it</span>
+        </button>
+      </div>
+
+      <!-- Speak orb area -->
+      <div class="speak-stage">
+        <div class="orb-wrap" id="orb-wrap">
+          <span class="orb-ring ring-1" aria-hidden="true"></span>
+          <span class="orb-ring ring-2" aria-hidden="true"></span>
+          <span class="orb-ring ring-3" aria-hidden="true"></span>
+          <button type="button" id="speak-orb" class="speak-orb" aria-pressed="false">
+            <span class="orb-glass-shell" aria-hidden="true"></span>
+            <span class="orb-core">
+              <svg class="orb-mic-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <span class="orb-label" id="orb-label">Speak</span>
+            </span>
+          </button>
+        </div>
+        <p class="speak-instruction" id="speak-instruction">Say who you worked for, hours, and pay.</p>
+        <p class="voice-feedback hidden" id="voice-feedback" role="status"></p>
+      </div>
+
+      <!-- Collapsed Type instead or try an example -->
+      <details class="type-drawer glass-strong" id="type-drawer">
+        <summary class="type-summary">
+          <span class="summary-left">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2" />
+              <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+            </svg>
+            <span>Type instead, or try an example</span>
+          </span>
+          <svg class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="type-body">
+          <div class="type-input-row">
+            <label for="work-text-input" class="sr-only">Describe your day's work</label>
+            <input type="text" id="work-text-input" class="text-field" dir="auto" placeholder="e.g. Today I worked 8 hours for Sharma, 600 rupees" autocomplete="off" />
+            <button type="button" id="check-text-btn" class="btn btn-primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Check</span>
+            </button>
+          </div>
+          <div class="examples-label">Try an example:</div>
+          <div class="example-chips">
+            <button type="button" class="example-chip" data-example="Today I worked 8 hours for Sharma, 600 rupees">
+              Today I worked 8 hours for Sharma, 600 rupees
+            </button>
+            <button type="button" class="example-chip" data-example="Half day painter for Verma, 400 rupees">
+              Half day painter for Verma, 400 rupees
+            </button>
+            <button type="button" class="example-chip" data-example="Worked 10 hours for Gupta, 850 rupees">
+              Worked 10 hours for Gupta, 850 rupees
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Worker-Employer Connections (Stage 5) -->
+      <section id="worker-connections-section" class="records-section glass-strong conn-section" aria-labelledby="worker-conn-heading">
+        <div class="section-head conn-section-head">
+          <div>
+            <h2 id="worker-conn-heading" class="section-title">My employers</h2>
+            <p class="conn-sub">Connect using an employer's 8-character EMP code before logging work.</p>
+          </div>
+          <span id="worker-own-code" class="conn-code-pill hidden" aria-label="Your worker code"></span>
+        </div>
+
+        <p id="conn-guest-note" class="fair-wage-hint hidden" role="status">Demo Mode uses sample employers only. Sign in to connect with real employers.</p>
+
+        <div id="conn-worker-controls" class="conn-controls">
+          <div class="conn-input-row">
+            <label for="conn-emp-code-input" class="sr-only">Employer EMP code</label>
+            <input type="text" id="conn-emp-code-input" class="text-field conn-code-input" maxlength="20" placeholder="Enter EMP-XXXXXXXX" autocomplete="off" autocapitalize="characters" />
+            <button type="button" id="conn-lookup-btn" class="btn btn-primary btn-compact">Find</button>
+            <button type="button" id="conn-voice-btn" class="btn btn-glass-strong btn-compact">Speak code</button>
+          </div>
+
+          <div id="conn-voice-box" class="conn-voice-box hidden">
+            <p id="conn-voice-status" class="fair-wage-hint" role="status" aria-live="polite"></p>
+            <div id="conn-voice-yesno" class="yes-no-row hidden" role="group" aria-label="Confirm employer">
+              <button type="button" id="conn-voice-yes-btn" class="btn btn-yes auth-yes-btn">YES</button>
+              <button type="button" id="conn-voice-no-btn" class="btn btn-no auth-no-btn">NO</button>
+            </div>
+            <button type="button" id="conn-voice-cancel-btn" class="btn btn-quiet btn-compact">Cancel</button>
+          </div>
+
+          <div id="conn-lookup-preview" class="conn-preview-card hidden" role="region" aria-label="Employer details">
+            <div class="conn-preview-info">
+              <strong id="conn-preview-name" dir="auto"></strong>
+              <span id="conn-preview-code" class="conn-code-pill"></span>
+              <span id="conn-preview-status" class="conn-ver-tag"></span>
+            </div>
+            <p class="conn-sub">Send a connection request to this employer?</p>
+            <div class="conn-preview-actions yes-no-row">
+              <button type="button" id="conn-send-request-btn" class="btn btn-yes auth-yes-btn">YES</button>
+              <button type="button" id="conn-cancel-preview-btn" class="btn btn-no auth-no-btn">NO</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="worker-connections-list" class="conn-list"></div>
+      </section>
+
+      <!-- My records ledger -->
+      <section class="records-section" aria-labelledby="records-heading">
+        <div class="section-head">
+          <h2 id="records-heading" class="section-title">My records</h2>
+        </div>
+        <div id="ledger-list" class="ledger-list"></div>
+      </section>
+
+      <!-- Footer controls: Permission & Delete my data -->
+      <footer class="worker-footer">
+        <button type="button" id="permission-btn" class="btn btn-glass">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Permission</span>
+        </button>
+        <button type="button" id="delete-data-btn" class="btn btn-danger-outline">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+          <span>Data deletion (coming with secure accounts)</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Employer Tab View -->
+    <section id="employer-view" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-employer">
+      <div class="greeting-row">
+        <h1 class="greeting">Employer check</h1>
+        <p class="employer-sub">Confirm <span id="employer-sub-name" dir="auto">Ramesh</span>'s work or mark confirmed entries as paid.</p>
+      </div>
+
+      <!-- Employer Worker Connections (Stage 5) -->
+      <section id="employer-connections-section" class="records-section glass-strong conn-section" aria-labelledby="emp-conn-heading">
+        <div class="section-head conn-section-head">
+          <div>
+            <h2 id="emp-conn-heading" class="section-title">Connected workers</h2>
+            <p class="conn-sub">Share your EMP code with workers, then approve or reject requests below.</p>
+          </div>
+          <span id="employer-own-code" class="conn-code-pill hidden" aria-label="Your employer code"></span>
+        </div>
+
+        <p id="emp-conn-guest-note" class="fair-wage-hint hidden" role="status">Demo Mode shows sample records only. Sign in as an employer to manage real workers.</p>
+
+        <div id="employer-requests-wrap" class="conn-subsection hidden">
+          <h3 class="conn-subhead">Pending worker requests</h3>
+          <div id="employer-requests-list" class="conn-list"></div>
+        </div>
+
+        <div id="employer-workers-wrap" class="conn-subsection">
+          <h3 class="conn-subhead">Workers &amp; connection history</h3>
+          <div id="employer-workers-list" class="conn-list"></div>
+        </div>
+      </section>
+
+      <div id="employer-picker-wrap" class="employer-picker-wrap">
+        <div class="picker-label">Choose employer:</div>
+        <div id="employer-pills" class="employer-pills" role="listbox" aria-label="Employers"></div>
+      </div>
+
+      <div id="employer-list" class="ledger-list"></div>
+    </section>
+  </main>
+
+  <!-- Toast notification capsule -->
+  <div id="toast" class="toast glass-dark hidden" role="status" aria-live="polite"></div>
+
+  <!-- Floating glass tab bar -->
+  <nav class="tab-bar glass-light hidden" role="tablist" aria-label="Views">
+    <div class="tab-lens" id="tab-lens" aria-hidden="true"></div>
+    <button type="button" id="tab-worker" class="tab-btn active" role="tab" aria-selected="true" aria-controls="worker-view">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span>My work</span>
+    </button>
+    <button type="button" id="tab-employer" class="tab-btn" role="tab" aria-selected="false" aria-controls="employer-view">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <polyline points="16 11 18 13 22 9" />
+      </svg>
+      <span>Employer</span>
+    </button>
+  </nav>
+
+  <!-- Consent Modal -->
+  <div id="consent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="modal-card glass-strong">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      </div>
+      <h2 id="consent-title" class="modal-title">Save your records?</h2>
+      <p class="modal-body">
+        Your work entries are saved on this server so employers can confirm them and both sides share one record. You can delete all your data at any time.
+      </p>
+      <p class="modal-privacy-note">
+        Voice note: in Chrome and Edge, speech recognition usually sends audio to your browser vendor's speech service unless on-device recognition is active. You can always type instead.
+      </p>
+      <p id="consent-voice-status" class="fair-wage-hint hidden" role="status"></p>
+      <div class="modal-actions">
+        <button type="button" id="consent-yes-btn" class="btn btn-primary btn-full">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Yes, save my records</span>
+        </button>
+        <button type="button" id="consent-no-btn" class="btn btn-quiet btn-full">
+          <span>No, not now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Name Modal (asked right after server permission) -->
+  <div id="name-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+    <div class="modal-card glass-strong">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </div>
+      <h2 id="name-modal-title" class="modal-title">What is your name?</h2>
+      <p class="modal-body">
+        Say or type your name so employers know whose work record they are confirming.
+      </p>
+      <form id="name-form" class="entry-form" novalidate>
+        <div class="field-group" id="group-user-name">
+          <div class="field-label-row">
+            <label for="user-name-input" class="field-label">Your name</label>
+            <span class="needed-hint hidden" id="needed-user-name">Needed</span>
+          </div>
+          <input type="text" id="user-name-input" class="text-field" dir="auto" placeholder="e.g. Ramesh" autocomplete="name" />
+        </div>
+        <p id="name-voice-status" class="fair-wage-hint hidden" role="status"></p>
+        <div class="modal-actions">
+          <button type="button" id="name-speak-btn" class="btn btn-glass-strong btn-full">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+            <span>Speak your name</span>
+          </button>
+          <button type="submit" id="name-save-btn" class="btn btn-primary btn-full">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Continue</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Language Picker Sheet -->
+  <div id="language-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lang-sheet-title">
+    <div class="full-sheet glass-strong">
+      <div class="sheet-header">
+        <h2 id="lang-sheet-title" class="sheet-title">Choose language</h2>
+        <button type="button" id="close-lang-btn" class="btn btn-glass-strong">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+      <p class="lang-honest-note">
+        Speech input support depends on your browser and device. Languages without translated voice prompts speak prompts in English.
+      </p>
+      <div class="lang-search-wrap">
+        <label for="lang-search-input" class="sr-only">Search languages</label>
+        <input type="search" id="lang-search-input" class="text-field" dir="auto" placeholder="Search language (e.g. Hindi, Telugu, Tamil)..." autocomplete="off" />
+      </div>
+      <ul id="lang-list" class="lang-list" role="listbox" aria-label="Languages"></ul>
+    </div>
+  </div>
+
+  <!-- Entry Check Bottom Sheet -->
+  <div id="entry-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="entry-sheet-title">
+    <div class="bottom-sheet glass-strong">
+      <div class="drag-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="entry-sheet-title" class="sheet-title">Check your entry</h2>
+        <button type="button" id="entry-voice-resume-btn" class="btn btn-glass-strong btn-compact">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          </svg>
+          <span>Speak</span>
+        </button>
+      </div>
+      <div id="entry-voice-prompt" class="fair-wage-hint is-below hidden" role="status"></div>
+
+      <form id="entry-form" class="entry-form" novalidate>
+        <div class="field-group" id="group-employer">
+          <div class="field-label-row">
+            <label for="field-employer-code" class="field-label">Approved employer</label>
+            <span class="needed-hint hidden" id="needed-employer">Needed</span>
+          </div>
+          <div id="entry-approved-emp-wrap" class="entry-approved-wrap hidden">
+            <select id="field-employer-code" class="text-field" aria-label="Choose an approved employer">
+              <option value="">Select connected employer...</option>
+            </select>
+          </div>
+          <input type="text" id="field-employer" class="text-field" dir="auto" placeholder="Type or say approved employer name" autocomplete="off" />
+          <div id="entry-employer-disambig" class="conn-disambig hidden" role="group" aria-label="Select matching employer"></div>
+          <div id="entry-no-employer-offer" class="entry-warning hidden" role="status">
+            <span id="entry-no-employer-text" class="entry-warning-text">No approved employer matched. Connect using their EMP code first.</span>
+            <button type="button" id="entry-offer-connect-btn" class="btn btn-primary btn-compact">Connect employer</button>
+          </div>
+        </div>
+
+        <div class="field-group" id="group-hours">
+          <div class="field-label-row">
+            <label for="field-hours" class="field-label">Hours</label>
+            <span class="needed-hint hidden" id="needed-hours">Needed</span>
+          </div>
+          <input type="number" id="field-hours" class="text-field" min="0.5" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 8" />
+        </div>
+
+        <div class="field-group" id="group-amount">
+          <div class="field-label-row">
+            <label for="field-amount" class="field-label">Amount (rupees)</label>
+            <span class="needed-hint hidden" id="needed-amount">Needed</span>
+          </div>
+          <input type="number" id="field-amount" class="text-field" min="1" max="100000" step="1" inputmode="numeric" placeholder="e.g. 600" />
+        </div>
+
+        <div class="field-group" id="group-skill">
+          <div class="field-label-row">
+            <label for="field-skill" class="field-label">Skill</label>
+            <span class="optional-hint">Optional</span>
+          </div>
+          <select id="field-skill" class="text-field">
+            <option value="">Select work type (optional)</option>
+            <option value="painter">Painter</option>
+            <option value="mason">Mason</option>
+            <option value="labourer">Labourer</option>
+            <option value="driver">Driver</option>
+            <option value="cleaner">Cleaner</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="group-work-desc">
+          <div class="field-label-row">
+            <label for="field-work-desc" class="field-label">Work description</label>
+            <span class="optional-hint">Optional</span>
+          </div>
+          <input type="text" id="field-work-desc" class="text-field" dir="auto" maxlength="300" placeholder="e.g. Wall painting at site B" autocomplete="off" />
+        </div>
+
+        <div id="fair-wage-hint" class="fair-wage-hint hidden" role="status"></div>
+        <div id="entry-guest-notice" class="entry-warning hidden" role="status">
+          <span class="entry-warning-text">Demo Mode preview only. Sign in to save or edit real records.</span>
+          <button type="button" id="entry-guest-login-btn" class="btn btn-primary btn-compact fix-it-btn">
+            <span>Sign in</span>
+          </button>
+        </div>
+        <div id="entry-consent-warning" class="entry-warning hidden" role="alert">
+          <span class="entry-warning-text">Saving is turned off. Turn saving on to save this entry.</span>
+          <button type="button" id="entry-fix-consent-btn" class="btn btn-primary btn-compact fix-it-btn">
+            <span>Fix it</span>
+          </button>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" id="save-entry-btn" class="btn btn-primary btn-full">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Save entry</span>
+          </button>
+          <button type="button" id="cancel-entry-btn" class="btn btn-glass-strong btn-full">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account & Authentication Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card glass-strong">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <h2 id="auth-modal-title" class="modal-title">Your Dihadi account</h2>
+      <p id="auth-guest-notice" class="fair-wage-hint is-below hidden" role="status"></p>
+
+      <!-- Signed-out view: Login / Register / Demo -->
+      <div id="auth-signed-out-panel">
+        <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" id="auth-mode-login" class="auth-mode-btn active" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" id="auth-mode-register" class="auth-mode-btn" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <div id="auth-lang-row" class="auth-lang-row">
+          <button type="button" id="auth-lang-btn" class="btn btn-secondary auth-lang-btn">
+            <span id="auth-lang-label">English</span>
+            <span class="auth-lang-change">Change language</span>
+          </button>
+          <p id="auth-voice-cap-note" class="auth-cap-note" role="status"></p>
+        </div>
+
+        <section id="auth-voice-panel" class="auth-voice-panel" aria-label="Voice authentication guide">
+          <div class="auth-voice-header">
+            <span id="auth-voice-step-badge" class="auth-voice-step-badge">Step 1 · Voice Guide</span>
+          </div>
+
+          <div id="auth-progress-wrap" class="auth-progress-wrap" aria-hidden="true">
+            <div class="auth-progress-bar">
+              <div id="auth-progress-fill" class="auth-progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="auth-confirmed-chips" class="auth-confirmed-chips hidden" aria-label="Confirmed details"></div>
+
+          <div id="auth-recognized-card" class="auth-recognized-card hidden" role="status">
+            <span id="auth-recognized-label" class="auth-recognized-label">Recognized</span>
+            <strong id="auth-recognized-value" class="auth-recognized-value" dir="auto"></strong>
+          </div>
+
+          <p id="auth-voice-status" class="auth-voice-status" role="status" aria-live="polite">Tap Start Speaking to answer step by step.</p>
+
+          <!-- Single-field manual entry (opens ONLY for the current field, then auto-resumes voice) -->
+          <div id="auth-single-manual-box" class="auth-single-manual-box hidden" role="group" aria-label="Manual field entry">
+            <div id="auth-single-role-wrap" class="role-toggle-row hidden" role="radiogroup" aria-label="Choose role">
+              <button type="button" id="auth-single-role-worker" class="role-btn" data-role="worker">Worker</button>
+              <button type="button" id="auth-single-role-employer" class="role-btn" data-role="employer">Employer</button>
+            </div>
+            <div id="auth-single-name-wrap" class="field-group hidden">
+              <label for="auth-single-name-input" class="field-label">Full name</label>
+              <input type="text" id="auth-single-name-input" class="text-field" dir="auto" maxlength="80" placeholder="Type your full name" autocomplete="name" />
+            </div>
+            <div id="auth-single-phone-wrap" class="field-group hidden">
+              <label for="auth-single-phone-input" class="field-label">10-digit mobile number</label>
+              <input type="tel" id="auth-single-phone-input" class="text-field" inputmode="tel" maxlength="16" placeholder="e.g. 9876543210" autocomplete="tel" />
+            </div>
+            <p id="auth-single-error" class="auth-error hidden" role="alert"></p>
+            <div id="auth-single-actions" class="auth-single-actions">
+              <button type="button" id="auth-single-submit-btn" class="btn btn-primary auth-voice-ctrl-btn">Submit</button>
+            </div>
+          </div>
+
+          <!-- Standardized YES / NO confirmation controls (shown ONLY during value confirmation) -->
+          <div id="auth-confirm-controls" class="auth-confirm-controls yes-no-row hidden" role="group" aria-label="Confirm value">
+            <button type="button" id="auth-voice-confirm-btn" class="btn btn-yes auth-yes-btn">YES</button>
+            <button type="button" id="auth-voice-reject-btn" class="btn btn-no auth-no-btn">NO</button>
+          </div>
+
+          <div id="auth-voice-controls" class="auth-voice-controls">
+            <button type="button" id="auth-voice-start-btn" class="btn btn-primary auth-voice-ctrl-btn">Start Speaking</button>
+            <button type="button" id="auth-type-instead-btn" class="btn btn-secondary auth-voice-ctrl-btn">Enter Manually</button>
+            <button type="button" id="auth-voice-cancel-btn" class="btn btn-secondary auth-voice-ctrl-btn">Cancel</button>
+          </div>
+        </section>
+
+        <form id="auth-form" class="entry-form" novalidate>
+          <div id="auth-register-fields" class="auth-register-fields hidden">
+            <div id="auth-role-group" class="field-group">
+              <div class="field-label-row">
+                <span class="field-label">I am a</span>
+              </div>
+              <div class="role-toggle-row" role="radiogroup" aria-label="Account role">
+                <button type="button" id="auth-role-worker" class="role-btn active" data-role="worker" aria-checked="true">Worker</button>
+                <button type="button" id="auth-role-employer" class="role-btn" data-role="employer" aria-checked="false">Employer</button>
+              </div>
+            </div>
+
+            <div id="auth-name-group" class="field-group">
+              <div class="field-label-row">
+                <label for="auth-name-input" class="field-label">Your name</label>
+              </div>
+              <input type="text" id="auth-name-input" class="text-field" dir="auto" maxlength="80" placeholder="e.g. Ramesh" autocomplete="name" />
+            </div>
+          </div>
+
+          <div id="auth-phone-group" class="field-group">
+            <div class="field-label-row">
+              <label for="auth-phone-input" class="field-label">Mobile number</label>
+            </div>
+            <input type="tel" id="auth-phone-input" class="text-field" inputmode="tel" maxlength="16" placeholder="10-digit mobile number" autocomplete="tel" />
+          </div>
+
+          <div id="auth-pin-group" class="field-group">
+            <div class="field-label-row">
+              <label for="auth-pin-input" class="field-label">4-digit PIN (kept private)</label>
+            </div>
+            <input type="password" id="auth-pin-input" class="text-field" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 digits (e.g. 0420)" autocomplete="current-password" />
+          </div>
+
+          <div id="auth-pin-confirm-group" class="field-group hidden">
+            <div class="field-label-row">
+              <label for="auth-pin-confirm-input" class="field-label">Confirm 4-digit PIN (kept private)</label>
+            </div>
+            <input type="password" id="auth-pin-confirm-input" class="text-field" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Re-enter 4-digit PIN" autocomplete="new-password" />
+          </div>
+
+          <p id="auth-error" class="auth-error hidden" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="auth-demo-section" class="auth-demo-box hidden">
+          <div class="auth-demo-label">Evaluation Demo Mode (synthetic accounts)</div>
+          <div class="auth-demo-actions">
+            <button type="button" id="demo-worker-btn" class="btn btn-glass-strong btn-compact">Demo as Worker</button>
+            <button type="button" id="demo-employer-btn" class="btn btn-glass-strong btn-compact">Demo as Employer</button>
+          </div>
+        </div>
+
+        <div class="modal-actions auth-close-wrap">
+          <button type="button" id="close-auth-btn" class="btn btn-quiet btn-full">
+            <span>Continue without signing in</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Signed-in view -->
+      <div id="auth-signed-in-panel" class="hidden">
+        <div class="auth-profile-card">
+          <div class="auth-profile-name" id="auth-profile-name" dir="auto"></div>
+          <div class="auth-profile-meta" id="auth-profile-meta"></div>
+          <div class="auth-profile-code hidden" id="auth-profile-code"></div>
+        </div>
+        <div id="auth-demo-switch-box" class="auth-demo-box hidden">
+          <div class="auth-demo-label">Switch Demo Role</div>
+          <div class="auth-demo-actions">
+            <button type="button" id="demo-switch-worker-btn" class="btn btn-glass-strong btn-compact">Demo as Worker</button>
+            <button type="button" id="demo-switch-employer-btn" class="btn btn-glass-strong btn-compact">Demo as Employer</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="auth-logout-btn" class="btn btn-danger-outline btn-full">
+            <span>Sign out</span>
+          </button>
+          <button type="button" id="close-auth-signed-in-btn" class="btn btn-primary btn-full">
+            <span>Done</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible Glass Confirmation Dialog -->
+  <div id="confirm-dialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+    <div class="modal-card glass-strong">
+      <h2 id="confirm-dialog-title" class="modal-title">Please confirm</h2>
+      <p id="confirm-dialog-message" class="modal-body"></p>
+      <div class="modal-actions yes-no-row">
+        <button type="button" id="confirm-dialog-yes" class="btn btn-yes">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span id="confirm-dialog-yes-label">YES</span>
+        </button>
+        <button type="button" id="confirm-dialog-no" class="btn btn-no">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span id="confirm-dialog-no-label">NO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/languages.js"></script>
+  <script src="/static/voice_auth.js"></script>
+  <script src="/static/connections.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

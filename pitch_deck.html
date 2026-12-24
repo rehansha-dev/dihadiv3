@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dihadi — Pitch Deck (Team CodeTrio)</title>
+  <style>
+    :root {
+      --ink: #0f2557;
+      --royal: #14378f;
+      --saffron: #ff9933;
+      --saffron-deep: #d9730d;
+      --success: #1d7a46;
+      --danger: #b83a2b;
+      --slate: #4d5d80;
+      --line: #d3dbee;
+      --bg-card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      color: var(--ink);
+      background: #e9eef8;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toolbar button {
+      background: var(--saffron);
+      color: var(--ink);
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .deck {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .slide {
+      background: linear-gradient(155deg, #0b1d4a 0%, #14378f 62%, #294ea6 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 38px 44px;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 36px rgba(11, 29, 74, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.light {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--line);
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 153, 51, 0.22);
+      color: var(--saffron);
+      font-weight: 800;
+    }
+
+    .slide.light .tag {
+      background: rgba(255, 153, 51, 0.2);
+      color: #8a4300;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 48px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .pitch-line {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--saffron);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .slide.light .card {
+      background: #f5f7fc;
+      border: 1.5px solid var(--line);
+    }
+
+    .metric-big {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--saffron-deep);
+      margin-bottom: 4px;
+    }
+
+    .slide:not(.light) .metric-big {
+      color: var(--saffron);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 16px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      opacity: 0.78;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .slide.light .slide-footer {
+      border-top-color: var(--line);
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .deck {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        gap: 0;
+      }
+      .slide {
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>Dihadi Pitch Deck</strong> — Team CodeTrio (All text is real selectable text for PDF export)</span>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <main class="deck">
+    <!-- Slide 1 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>Team CodeTrio · Scaler × Flow Build for Bharat (Round 2)</span>
+        <span class="tag">Livelihoods &amp; Small Business</span>
+      </div>
+      <div>
+        <h1>Dihadi</h1>
+        <div class="pitch-line">Speak your day’s work. Get a record both sides agree on.</div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Voice-First</h3>
+            <p>Workers speak in their own language — no reading, typing, or forms required.</p>
+          </div>
+          <div class="card">
+            <h3>Two-Sided Proof</h3>
+            <p>Employers confirm by voice or one tap, creating one shared work record.</p>
+          </div>
+          <div class="card">
+            <h3>Zero-Key Prototype</h3>
+            <p>Starts in one Docker Compose command with no secret keys or .env files.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Version 1.0 · 30 November 2026</span>
+        <span>Slide 1 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Problem</span>
+        <span class="tag">Why Now</span>
+      </div>
+      <div>
+        <h2>Informal Workers Have No Proof of Work</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Pain on the Ground</h3>
+            <ul>
+              <li>Construction labourers, painters, domestic helpers, drivers, and cleaners work without payslips or contracts.</li>
+              <li>When wages are cut or withheld, disputes become one person’s word against another’s.</li>
+              <li>Limited literacy and complex forms block adoption of traditional bookkeeping apps.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Missing Trust History</h3>
+            <ul>
+              <li>Years of reliable work leave no verifiable track record for jobs, welfare schemes, or small credit.</li>
+              <li>Most workers use basic smartphones; some use keypad phones (planned IVR/missed-call mode in Round 3).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 2 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Solution</span>
+        <span class="tag">Core Flow</span>
+      </div>
+      <div>
+        <h2>How Dihadi Works End to End</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Choose Language &amp; Consent</h3>
+            <p>On launch, Dihadi asks for language preference first, then asks voice-activated consent to save records on the server.</p>
+          </div>
+          <div class="card">
+            <h3>2. Speak Naturally</h3>
+            <p>The worker taps Speak and says employer, hours, and pay in English, Hindi, Telugu, or Tamil (plus type &amp; example fallbacks).</p>
+          </div>
+          <div class="card">
+            <h3>3. Voice-Guided Verification</h3>
+            <p>Missing boxes are asked one by one until understood; if marked wrong, each section is confirmed one by one. Fair-wage hints flag low pay.</p>
+          </div>
+          <div class="card">
+            <h3>4. Employer Confirms &amp; Score Grows</h3>
+            <p>Employer confirms with Yes, No, or Answer by voice, then marks Paid. Confirmed records raise the worker’s Dihadi score (0–100).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 3 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Users &amp; Market Size</span>
+        <span class="tag">Verified Sources</span>
+      </div>
+      <div>
+        <h2>Who It Is For &amp; How Many</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div class="metric-big">88%–90%</div>
+            <h3>Informal Workforce Share in India</h3>
+            <p>Roughly 88% to 90% of India’s total employment operates in the informal or unorganised economy without written contracts or formal social security.</p>
+            <p><strong>Source:</strong> Periodic Labour Force Survey (PLFS) / National Sample Survey Office (NSSO), MoSPI.</p>
+          </div>
+          <div class="card">
+            <div class="metric-big">31.89 Crore+</div>
+            <h3>Registered Unorganised Workers</h3>
+            <p>Over 31.89 crore (318.9 million) unorganised workers registered on India’s e-Shram portal by August 2026.</p>
+            <p><strong>Source:</strong> Ministry of Labour and Employment / Press Information Bureau (PIB), August 2026.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 16px;">
+          <h3>Three User Groups</h3>
+          <p><strong>Primary:</strong> Daily-wage workers (Persona: Ramesh, painter) · <strong>Secondary:</strong> Employers &amp; contractors needing fast confirmation · <strong>Tertiary:</strong> Welfare &amp; credit providers relying on confirmed records.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 4 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Product Features</span>
+        <span class="tag">[BUILT] in Prototype</span>
+      </div>
+      <div>
+        <h2>Worker Features Running Today</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Voice-First Onboarding &amp; Consent</h3>
+            <ul>
+              <li>Language picker opens on first visit (~75 languages, excluding Bhojpuri) with voice prompt badges.</li>
+              <li>Voice-activated <strong>Save your records?</strong> dialog keeps asking until Yes or No.</li>
+              <li><strong>Fix it</strong> button appears whenever saving is off, reopening permission anytime.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Home, Score &amp; Ledger</h3>
+            <ul>
+              <li><strong>Waiting to be paid</strong> dark glass card reads unpaid total aloud on tap.</li>
+              <li>Highlighted <strong>Dihadi score</strong> tile (`0–100`) with progress bar, pulse boost, and voice read-aloud.</li>
+              <li>Ledger with coloured edges, rotated status stamps (`pending`, `confirmed`, `disputed`, `paid`), and <strong>Send again</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 5 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Multilingual Understanding &amp; Employer Flow</span>
+        <span class="tag">[BUILT] in Prototype</span>
+      </div>
+      <div>
+        <h2>Parser, Fair-Wage Check &amp; Employer View</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Multilingual Rule-Based Parser</h3>
+            <ul>
+              <li>Understands English, Hindi, Telugu, and Tamil (plus Marathi &amp; Bengali patterns).</li>
+              <li>Converts Indic digits and English/Indian spoken &amp; compound number words (`two hundred fifty` → 250).</li>
+              <li>Handles half day (`4h`), wrong-direction guards (`I gave Mehta 100`), and names with number words (`Das`, `Ekta`).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Validation, Fair-Wage &amp; Employer Tab</h3>
+            <ul>
+              <li>Illustrative sample fair-wage check scaled by hours (labelled sample data in README).</li>
+              <li>Duplicate check (`409`) and confirmation for `&gt;16h` or `&gt;₹5,000`.</li>
+              <li>Employer tab with picker, <strong>Yes</strong>, <strong>No</strong>, persistent <strong>Answer by voice</strong>, and <strong>Mark paid</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 6 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Voice Resilience &amp; Visual Design</span>
+        <span class="tag">Liquid Glass + Voice Loop</span>
+      </div>
+      <div>
+        <h2>Built for Real Smartphones &amp; Low Literacy</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Keep-Asking Voice Loop</h3>
+            <ul>
+              <li>Speak orb shows live interim transcript while listening and retries on silence.</li>
+              <li>Missing boxes ask specifically (`Who is the employer?`) until understood.</li>
+              <li>Saying <strong>No</strong> at confirmation walks section by section (`employer → hours → amount`), advancing only on <strong>Yes</strong>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Accessible Liquid Glass System</h3>
+            <ul>
+              <li>Deep blue to saffron static gradient; high-contrast strong glass (`rgba(255,255,255,0.82)`) and dark glass cards.</li>
+              <li>Plain English UI, `56px+` tap targets, SVG icons paired with text, `dir="auto"` inputs.</li>
+              <li>Automatic solid `92%` fallback for unsupported blur, reduced transparency, high contrast, or low memory.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 7 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Architecture &amp; Verification</span>
+        <span class="tag">Zero-Key Docker Stack</span>
+      </div>
+      <div>
+        <h2>Technical Stack, Data Model &amp; QA</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Prototype Stack</h3>
+            <ul>
+              <li>Python 3.12, Flask, Gunicorn, SQLite in a Docker volume (`PORT=3000`).</li>
+              <li>Plain HTML, CSS, JS + Web Speech API; no external scripts or font CDNs.</li>
+              <li>HTML-escaped display, server-side input validation, `Delete my data` endpoint.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Data Model &amp; Automated Tests</h3>
+            <ul>
+              <li><strong>Table `entries`:</strong> `id`, `employer`, `hours`, `amount`, `skill`, `transcript`, `status`, `day`.</li>
+              <li><strong>Dihadi score:</strong> `min(100, days_logged × 2 + confirmed_or_paid × 8)`.</li>
+              <li><strong>21 automated tests passing</strong> (`pytest`: parser + API routes, state rules, duplicates, score).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 8 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Roadmap</span>
+        <span class="tag">[BUILT] vs [NEXT]</span>
+      </div>
+      <div>
+        <h2>Round 2 Prototype vs. Round 3 Full Product</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Round 2 Prototype ([BUILT])</th>
+              <th>Round 3 &amp; Finale ([NEXT])</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Storage &amp; Consent</strong></td>
+              <td>Local SQLite in Docker + browser consent + Delete my data</td>
+              <td>Private mode (on-device IndexedDB voice diary) + Cloud mode (Postgres RLS, 4 revocable consents, Permissions screen)</td>
+            </tr>
+            <tr>
+              <td><strong>Voice &amp; Access</strong></td>
+              <td>Browser Web Speech API (Chrome/Edge) + tap/type fallbacks</td>
+              <td>Server-side Indian-language ASR, installable offline PWA, keypad-phone missed-call / IVR mode</td>
+            </tr>
+            <tr>
+              <td><strong>Employer Link</strong></td>
+              <td>Employer tab picker + voice/tap Yes/No &amp; Mark paid</td>
+              <td>Phone-number matching, remote confirmation link/call, Prompt Payer badge</td>
+            </tr>
+            <tr>
+              <td><strong>Work &amp; Welfare</strong></td>
+              <td>Ledger, fair-wage hint, Dihadi score</td>
+              <td>Find work job cards, voice resume &amp; sharing, 3-step Help with unpaid wages flow</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 9 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Dependencies &amp; Cost Risks</span>
+        <span class="tag">Honest Limits</span>
+      </div>
+      <div>
+        <h2>What It Depends On &amp; Fallback Plans</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Dependency</th>
+              <th>Verified Cost / Current State</th>
+              <th>What Happens If Costly or Stops</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Browser Web Speech API</strong></td>
+              <td>Free; Chrome &amp; Edge only; sends audio to vendor unless `processLocally` is active</td>
+              <td>Type &amp; tap fallbacks work on every browser including Firefox and offline once loaded</td>
+            </tr>
+            <tr>
+              <td><strong>Server-Side ASR (Round 3)</strong></td>
+              <td>Google Cloud STT V2: ~$0.016/min (~$0.003/min async batch); Bhashini: free PoC/citizen use, partner terms for commercial scale</td>
+              <td>Cap clips ≤15s, prioritize on-device STT and Bhashini public rails, fall back to browser STT or keypad DTMF</td>
+            </tr>
+            <tr>
+              <td><strong>SMS / OTP (Round 3)</strong></td>
+              <td>Twilio India SMS: $0.0832/segment (~₹6.90–₹7.00); domestic DLT aggregator quote required before launch</td>
+              <td>Replace per-OTP SMS with missed-call verification and shareable employer confirmation links</td>
+            </tr>
+            <tr>
+              <td><strong>Hosting &amp; Database</strong></td>
+              <td>Docker Compose on local machine today (zero cloud spend)</td>
+              <td>Private on-device IndexedDB mode stays zero-cost forever; cloud sync only for consented records</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 10 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Launch Plan</span>
+        <span class="tag">Go-to-Market</span>
+      </div>
+      <div>
+        <h2>Grounded Rollout Strategy</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. One Trade, One City</h3>
+            <p>Start with painters in one city at labour pickup points, contractor groups, worker associations, and welfare facilitation desks.</p>
+          </div>
+          <div class="card">
+            <h3>2. Employer Pull</h3>
+            <p>Onboard regular contractors via fast confirmation links or calls, rewarding consistent payers with the Prompt Payer badge.</p>
+          </div>
+          <div class="card">
+            <h3>3. Jobs &amp; Credit</h3>
+            <p>Once confirmed history builds, unlock Find work job matching, voice resumes, e-Shram welfare links, and small-credit referrals.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 11 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Pilot Plan</span>
+        <span class="tag">8-Week Field Trial</span>
+      </div>
+      <div>
+        <h2>50 Workers · 1 City · 8 Weeks</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What We Will Measure</h3>
+            <ul>
+              <li><strong>Adoption:</strong> Unassisted Day-1 logging and retention at Week 4.</li>
+              <li><strong>Trust:</strong> % of entries confirmed by employers within 48 hours.</li>
+              <li><strong>Fewer disputes:</strong> Unpaid/disputed wages per worker vs. prior 4 weeks.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Empowerment &amp; Consent</h3>
+            <ul>
+              <li><strong>Better pay:</strong> Agreed wages vs. fair-wage range + voice confidence check.</li>
+              <li><strong>Opportunity:</strong> Job matches, welfare, and credit referrals.</li>
+              <li><strong>Consent in practice:</strong> Private vs. Online choices and permission changes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>No unmeasured results claimed · Team CodeTrio</span>
+        <span>Slide 12 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 13 -->
+    <section class="slide light">
+      <div class="slide-top">
+        <span>Live Demo Script</span>
+        <span class="tag">3 Minutes</span>
+      </div>
+      <div>
+        <h2>Judge Walkthrough Flow</h2>
+        <div class="grid-2">
+          <div class="card">
+            <ul>
+              <li><strong>0:00</strong> — Problem &amp; one-line pitch.</li>
+              <li><strong>0:20</strong> — Launch language picker &amp; voice-activated consent dialog.</li>
+              <li><strong>0:40</strong> — Tap Speak; show missing-field follow-up &amp; section confirmation.</li>
+              <li><strong>1:10</strong> — Entry sheet fair-wage hint &amp; Save → Pending in ledger.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <ul>
+              <li><strong>1:45</strong> — Employer tab → Answer by voice (`Yes`).</li>
+              <li><strong>2:15</strong> — Ledger shows Confirmed; highlighted Dihadi score rises (`22 → 30`).</li>
+              <li><strong>2:30</strong> — Mark paid → Waiting to be paid drops.</li>
+              <li><strong>2:45</strong> — Permission / Fix it &amp; Delete my data, close with 8-week pilot.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Dihadi · Team CodeTrio</span>
+        <span>Slide 13 / 14</span>
+      </div>
+    </section>
+
+    <!-- Slide 14 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>Open Questions &amp; Closing</span>
+        <span class="tag">Round 3 Readiness</span>
+      </div>
+      <div>
+        <h2>Next Decisions &amp; Summary</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Open Decisions for Round 3</h3>
+            <ul>
+              <li>Choose primary employer remote confirmation channel (web link vs. missed-call/IVR).</li>
+              <li>Complete native-speaker review of translated prompts across Hindi, Telugu, Tamil, Bengali, and Marathi.</li>
+              <li>Test Liquid Glass sunlight legibility on low-end Android phones.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Why Dihadi Wins</h3>
+            <p><strong>Honest, voice-first, zero-key prototype</strong> solving a real wage-proof gap for India’s 31.89 crore+ registered unorganised workers — ready to test today with <code>docker compose up --build</code>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Team CodeTrio · Speak your day’s work. Get a record both sides agree on.</span>
+        <span>Slide 14 / 14</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
